@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -eu
+cd "$(dirname "$0")"
+python3 -B - <<'PY'
+import os
+import subprocess
+import sys
+
+
+def entries():
+    result = set()
+    for root, dirs, files in os.walk('.', followlinks=False):
+        for name in dirs + files:
+            result.add(os.path.join(root, name))
+    return result
+
+
+before = entries()
+if any('__pycache__' in path.split(os.sep) for path in before):
+    sys.exit('unexpected __pycache__')
+for path, content, expected, status in [
+    ('samples/clean.txt', b'009990000\n', b'mmsi all-coast 009990000\n', 0),
+    ('samples/failing.txt', b'12345678A\n', b'error bad-char\n', 1),
+]:
+    if os.path.islink('samples') or os.path.islink(path):
+        sys.exit('sample must not be a symlink')
+    with open(path, 'rb') as sample:
+        if sample.read() != content:
+            sys.exit('unexpected sample content: ' + path)
+    run = subprocess.run([sys.executable, '-B', '-m', 'mmsi_check', path], capture_output=True)
+    if (run.returncode, run.stdout, run.stderr) != (status, expected, b''):
+        sys.exit('unexpected sample result: ' + path)
+run = subprocess.run([sys.executable, '-B', '-m', 'unittest', 'discover', '-s', 'tests', '-v'])
+after = entries()
+if after - before or any('__pycache__' in path.split(os.sep) for path in after):
+    sys.exit('check created files: ' + repr(sorted(after - before)))
+sys.exit(run.returncode)
+PY
