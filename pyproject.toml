@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mmsi-check"
+version = "0.1.0"
+description = "Classify one saved nine-digit maritime identity by its ITU-R M.585-10 prefix."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = []
+keywords = ["maritime", "mmsi", "identity", "dsc", "ais", "itu", "checker"]
+
+[project.scripts]
+mmsi-check = "mmsi_check.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/bde-labs/mmsi-check"
+Repository = "https://github.com/bde-labs/mmsi-check"
+Issues = "https://github.com/bde-labs/mmsi-check/issues"
+
+[tool.setuptools.packages.find]
+include = ["mmsi_check*"]
